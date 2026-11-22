@@ -1,0 +1,9 @@
+name: miniaudio
+version: 0.1.0
+
+authors:
+  - FlutterTal <talunion72@gmail.com>
+
+crystal: '>= 1.22.3'
+
+license: MIT
