@@ -1,6 +1,6 @@
 # miniaudio
 
-TODO: Write a description here
+A Crystal binding of the miniaudio library.
 
 ## Installation
 
@@ -9,7 +9,7 @@ TODO: Write a description here
    ```yaml
    dependencies:
      miniaudio:
-       github: your-github-user/miniaudio
+       codeberg: FlutterTal/miniaudio.cr
    ```
 
 2. Run `shards install`
@@ -28,7 +28,7 @@ TODO: Write development instructions here
 
 ## Contributing
 
-1. Fork it (<https://github.com/your-github-user/miniaudio/fork>)
+1. Fork it (<https://codeberg.org/FlutterTal/miniaudio.cr/fork>)
 2. Create your feature branch (`git checkout -b my-new-feature`)
 3. Commit your changes (`git commit -am 'Add some feature'`)
 4. Push to the branch (`git push origin my-new-feature`)
@@ -36,4 +36,4 @@ TODO: Write development instructions here
 
 ## Contributors
 
-- [FlutterTal](https://github.com/your-github-user) - creator and maintainer
+- [FlutterTal](https://codeberg.org/FlutterTal) - creator and maintainer
