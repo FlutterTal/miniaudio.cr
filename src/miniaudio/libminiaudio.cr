@@ -225,7 +225,7 @@ lib LibMiniaudio
     # Sound specific flags
     NoDefaultAttachment = 1 << 12
     NoPitch = 1 << 13
-    NoSpacialization = 1 << 14
+    NoSpatialization = 1 << 14
   end
 
   enum Positioning
