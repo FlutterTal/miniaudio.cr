@@ -1,3 +1,5 @@
+require "miniaudio/libminiaudio"
+
 # TODO: Write documentation for `Miniaudio`
 module Miniaudio
   VERSION = "0.1.0"
