@@ -387,6 +387,7 @@ void release_device(audio_device * device) {
     if (ref_count == 0) {
         free_one_shots(device, NULL, 1);
         ma_engine_uninit(&device->engine);
+        ma_resource_manager_uninit(&device->resource_manager)
         free(device);
     }
 }

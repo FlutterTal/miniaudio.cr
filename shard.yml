@@ -1,5 +1,5 @@
 name: miniaudio
-version: 0.2.0
+version: 0.2.1
 
 description: A highlevel Crystal binding of the miniaudio library
 
