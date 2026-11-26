@@ -1,6 +1,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio/miniaudio.h>
 #include "shim.h"
+#include "miniaudio_libvorbis.h"
 
 void sound_unpin_listener(ma_sound * sound) {
     ma_atomic_exchange_explicit_32(&sound->engineNode.pinnedListenerIndex, MA_LISTENER_INDEX_CLOSEST, ma_atomic_memory_order_release);
@@ -35,6 +36,7 @@ struct audio_device {
 #if defined(_WIN32)
     utf8_vfs vfs;
 #endif
+    ma_resource_manager resource_manager;
     ma_engine engine;
 };
 
@@ -236,6 +238,59 @@ void set_log_callback(log_proc callback, void * user_data) {
 #define HAS_FIELD(config, type, field) \
     ( (config)->struct_size >= offsetof(type, field) + sizeof( ( (type *)0 )->field) )
 
+static ma_result ma_decoding_backend_init__libvorbis(void * pUserData, ma_read_proc onRead, ma_seek_proc onSeek, ma_tell_proc onTell, void * pReadSeekTellUserData, const ma_decoding_backend_config * pConfig, const ma_allocation_callbacks * pAllocationCallbacks, ma_data_source ** ppBackend) {
+    ma_result result;
+    ma_libvorbis * pVorbis;
+    (void)pUserData;
+    pVorbis = (ma_libvorbis *)ma_malloc(sizeof(*pVorbis), pAllocationCallbacks);
+    if(pVorbis == NULL) {
+        return MA_OUT_OF_MEMORY;
+    }
+
+    result = ma_libvorbis_init(onRead, onSeek, onTell, pReadSeekTellUserData, pConfig, pAllocationCallbacks, pVorbis);
+    if(result != MA_SUCCESS) {
+        ma_free(pVorbis, pAllocationCallbacks);
+        return result;
+    }
+
+    *ppBackend = pVorbis;
+    return MA_SUCCESS;
+}
+
+static ma_result ma_decoding_backend_init_file__libvorbis(void * pUserData, const char * pFilePath, const ma_decoding_backend_config * pConfig, const ma_allocation_callbacks * pAllocationCallbacks, ma_data_source ** ppBackend) {
+    ma_result result;
+    ma_libvorbis * pVorbis;
+    (void)pUserData;
+    pVorbis = (ma_libvorbis *)ma_malloc(sizeof(*pVorbis), pAllocationCallbacks);
+    if(pVorbis == NULL) {
+        return MA_OUT_OF_MEMORY;
+    }
+
+    result = ma_libvorbis_init_file(pFilePath, pConfig, pAllocationCallbacks, pVorbis);
+    if(result != MA_SUCCESS) {
+        ma_free(pVorbis, pAllocationCallbacks);
+        return result;
+    }
+
+    *ppBackend = pVorbis;
+    return MA_SUCCESS;
+}
+
+static void ma_decoding_backend_uninit__libvorbis(void * pUserData, ma_data_source * pBackend, const ma_allocation_callbacks * pAllocationCallbacks) {
+    ma_libvorbis * pVorbis = (ma_libvorbis *)pBackend;
+    (void)pUserData;
+    ma_libvorbis_uninit(pVorbis, pAllocationCallbacks);
+    ma_free(pVorbis, pAllocationCallbacks);
+}
+
+static ma_decoding_backend_vtable g_ma_decoding_backend_vtable_libvorbis = {
+    ma_decoding_backend_init__libvorbis,
+    ma_decoding_backend_init_file__libvorbis,
+    NULL,
+    NULL,
+    ma_decoding_backend_uninit__libvorbis
+};
+
 result device_create(const device_config * config, audio_device ** out_device) {
     device_config defaults = device_config_init();
     ma_engine_config engine_config;
@@ -282,10 +337,17 @@ result device_create(const device_config * config, audio_device ** out_device) {
         return RESULT_OUT_OF_MEMORY;
     }
 
+    ma_decoding_backend_vtable * custom_backend_vtable[] = { &g_ma_decoding_backend_vtable_libvorbis };
+    ma_resource_manager_config resource_manager_config = ma_resource_manager_config_init();
+    resource_manager_config.ppCustomDecodingBackendVTables = custom_backend_vtable;
+    resource_manager_config.customDecodingBackendCount = sizeof(custom_backend_vtable) / sizeof(custom_backend_vtable[0]);
+    resource_manager_config.pCustomDecodingBackendUserData = NULL;
+    ma_resource_manager_init(&resource_manager_config, &device->resource_manager);
     engine_config = ma_engine_config_init();
     engine_config.listenerCount = listener_count;
     engine_config.sampleRate = sample_rate;
     engine_config.channels = channels;
+    engine_config.pResourceManager = &device->resource_manager;
 #if defined(_WIN32)
     result = vfs_init(&device->vfs);
     if (result != MA_SUCCESS) {
