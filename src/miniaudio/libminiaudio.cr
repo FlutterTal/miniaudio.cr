@@ -1,4 +1,4 @@
-@[Link("audio", ldflags: "-ldl -lpthread -lm -lminiaudio -logg -lvorbis -lvorbisenc -lvorbisfile -L#{__DIR__}/shim")]
+@[Link(ldflags: "-ldl -lpthread -lm -lminiaudio -logg -lvorbis -lvorbisenc -lvorbisfile #{__DIR__}/shim/libaudio.a")]
 lib LibMiniaudio
   type AudioDevice = Void*
   type AudioGroup = Void*
