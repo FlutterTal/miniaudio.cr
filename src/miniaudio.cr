@@ -2,7 +2,7 @@ require "./miniaudio/libminiaudio"
 
 # TODO: Write documentation for `Miniaudio`
 module Miniaudio
-  VERSION = "0.2.2"
+  VERSION = "0.3.0"
 
   # TODO: Put your code here
   def self.device_config_init

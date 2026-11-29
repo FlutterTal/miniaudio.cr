@@ -137,7 +137,7 @@ static ma_result vfs_write(ma_vfs * vfs, ma_vfs_file file, const void * src, siz
     return ma_vfs_write(inner_vfs(vfs), file, src, size, bytes_written);
 }
 
-static ma_result vfs_seek(ma_vfs * vfs, ma_vfs_file file, ma_int64 offset, ma_seek_origin orgin) {
+static ma_result vfs_seek(ma_vfs * vfs, ma_vfs_file file, ma_int64 offset, ma_seek_origin origin) {
     return ma_vfs_seek(inner_vfs(vfs), file, offset, origin);
 }
 

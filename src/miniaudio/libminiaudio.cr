@@ -1,4 +1,8 @@
+{% if flag? :linux %}
 @[Link(ldflags: "-ldl -lpthread -lm -lminiaudio -logg -lvorbis -lvorbisenc -lvorbisfile #{__DIR__}/shim/libaudio.a")]
+{% elsif flag? :windows %}
+@[Link(ldflags: "#{__DIR__}/shim/audio.lib")]
+{% end %}
 lib LibMiniaudio
   type AudioDevice = Void*
   type AudioGroup = Void*
